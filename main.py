@@ -41,7 +41,9 @@ def on_batch(state, batch):
                            "max_slippage_bps": SLIPPAGE_BPS})
             stopped.add(symbol)
     seq = state.seq - state.warmup_bars
-    if seq % REBALANCE_EVERY != 0:
+    if seq % REBALANCE_EVERY != 0 or seq >= 66:
+        # Late in the 72-bar window a fresh buy mostly pays fees and
+        # impact for a few bars of exposure before the forced flatten.
         return orders
     symbols = [s for s in state.symbols if len(history.get(s, [])) >= 7]
     if not symbols:
